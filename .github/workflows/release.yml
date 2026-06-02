@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=0.0.0-$(date +%Y%m%d%H%M)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install create-dmg
+        run: brew install create-dmg
+
+      - name: Build .app
+        run: ./scripts/make-app.sh "${{ steps.ver.outputs.version }}"
+
+      - name: Build .dmg
+        run: ./scripts/make-dmg.sh "${{ steps.ver.outputs.version }}"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoiceFlow-${{ steps.ver.outputs.version }}
+          path: dist/*.dmg
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.dmg
+          generate_release_notes: true
+          body: |
+            ## Installation
+
+            1. Download `VoiceFlow-${{ steps.ver.outputs.version }}.dmg` below.
+            2. Open the `.dmg` and drag **VoiceFlow.app** into **Applications**.
+            3. Open Terminal and run **once**:
+
+               ```bash
+               xattr -dr com.apple.quarantine /Applications/VoiceFlow.app
+               ```
+
+            4. Launch VoiceFlow from Applications — icon appears in the menu bar.
+
+            ### Why the Terminal step?
+
+            VoiceFlow is not notarized (would cost \$99/yr Apple Developer fee).
+            The `xattr` command removes the macOS download-quarantine flag so the
+            app opens normally. Without it, you'd have to go through System
+            Settings → Privacy & Security → Open Anyway every time.
