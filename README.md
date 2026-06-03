@@ -8,7 +8,7 @@ Lokale, kostenlose Mac-Diktier-App — DIY-Alternative zu Wispr Flow / Voice Ink
 
 ## Installation
 
-1. [Neuestes `.dmg` aus den Releases laden](https://github.com/Blankenagelallgemein/voiceflow/releases/latest).
+1. [Neuestes `.dmg` aus den Releases laden](https://github.com/Blanketo123/voiceflow/releases/latest).
 2. `.dmg` öffnen, **VoiceFlow.app** in den **Programme**-Ordner ziehen.
 3. Terminal öffnen, **einmal** ausführen:
 
